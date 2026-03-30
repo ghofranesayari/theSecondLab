@@ -30,4 +30,4 @@ jobs:
 
       - name: Sync streamlit-demo branch
         run: |
-          git push --force origin HEAD:streamlit-demo
+          git push --force origin HEAD:refs/heads/streamlit-demo

@@ -1,0 +1,43 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements.lock
+
+      - name: Install dependencies from lockfile
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.lock
+
+      - name: Run quick preflight
+        shell: pwsh
+        run: |
+          python scripts/preflight.py --quick
+
+      - name: Run D1 tests with coverage gate
+        shell: pwsh
+        run: |
+          ./scripts/test_d1.ps1 -Coverage -MinCoverage 20
+
+      - name: Enforce D3 quality gate
+        shell: pwsh
+        run: |
+          python scripts/eval_d3.py --enforce-gate --min-micro-f1 0.65

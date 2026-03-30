@@ -1,0 +1,12 @@
+name: Legacy D1 Tests
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deprecated:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deprecated workflow notice
+        run: |
+          echo "Use .github/workflows/ci.yml instead."
